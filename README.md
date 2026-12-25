@@ -93,9 +93,9 @@ data/districts.json         18-district statistics
 scripts/build_data.py       Rebuild data files from raw downloads in data-raw/
 scripts/update_border.py    Fetch + validate ImmD CSV, rebuild data/border.json
 tests/run-tests.js          Node test suite (data, model, i18n, hygiene)
-.github/workflows/ci.yml            Tests on push/PR
-.github/workflows/update-data.yml   Daily border-data update (commits only on change)
-.github/workflows/pages.yml         GitHub Pages deployment
+docs/workflows/ci.yml            Tests on push/PR (copy to .github/workflows/)
+docs/workflows/update-data.yml   Daily border-data update (commits only on change)
+docs/workflows/pages.yml         GitHub Pages deployment
 ```
 
 ## Run locally
@@ -110,14 +110,23 @@ node tests/run-tests.js
 
 ### GitHub Pages
 
-The included workflow (`.github/workflows/pages.yml`) deploys the repository
-root on every push to `main` and attempts to enable Pages automatically via
-`actions/configure-pages` (`enablement: true`). If it cannot enable Pages for
-you, do it once manually:
+Fastest route (no workflows needed, the site is plain static files at the
+repository root):
 
 1. Repository **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Re-run the "Deploy to GitHub Pages" workflow (Actions tab → Run workflow).
+2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+3. Branch: **`main`**, folder: **`/ (root)`**, then **Save**.
+
+> Note on workflow files: the three GitHub Actions workflows live in
+> `docs/workflows/` because the automation that published this repository
+> does not hold GitHub's `workflows` permission and cannot write to
+> `.github/workflows/`. To activate CI, the daily data update and the
+> Actions-based Pages deployment, copy the three files into
+> `.github/workflows/` (GitHub web UI: **Add file → Create new file**, name it
+> e.g. `.github/workflows/ci.yml`, paste the contents of
+> `docs/workflows/ci.yml`; repeat for the other two), or grant the Muse
+> GitHub App the workflows permission and ask Muse to push them. If you use
+> the Actions Pages workflow, switch the Pages source to **GitHub Actions**.
 
 The site then serves at `https://henrylok0.github.io/HKPopLive/`.
 To use the custom domain on GitHub Pages instead: Settings → Pages → Custom

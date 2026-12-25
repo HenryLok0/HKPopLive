@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run tests
+        run: node tests/run-tests.js
+      - name: Validate JSON data files
+        run: |
+          python3 -m json.tool data/population.json > /dev/null
+          python3 -m json.tool data/border.json > /dev/null
+          python3 -m json.tool data/districts.json > /dev/null
+          python3 -m json.tool api.json > /dev/null
