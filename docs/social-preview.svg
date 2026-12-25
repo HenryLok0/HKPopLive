@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0b3b5e"/>
+  <rect y="560" width="1200" height="70" fill="#082c46"/>
+  <!-- decorative age-pyramid bars -->
+  <g opacity="0.9">
+    <rect x="820" y="110" width="120" height="26" rx="4" fill="#4da3d8"/>
+    <rect x="950" y="110" width="90" height="26" rx="4" fill="#e88ca0"/>
+    <rect x="790" y="150" width="150" height="26" rx="4" fill="#4da3d8"/>
+    <rect x="950" y="150" width="140" height="26" rx="4" fill="#e88ca0"/>
+    <rect x="760" y="190" width="180" height="26" rx="4" fill="#4da3d8"/>
+    <rect x="950" y="190" width="200" height="26" rx="4" fill="#e88ca0"/>
+    <rect x="730" y="230" width="210" height="26" rx="4" fill="#4da3d8"/>
+    <rect x="950" y="230" width="230" height="26" rx="4" fill="#e88ca0"/>
+    <rect x="770" y="270" width="170" height="26" rx="4" fill="#4da3d8"/>
+    <rect x="950" y="270" width="180" height="26" rx="4" fill="#e88ca0"/>
+    <rect x="810" y="310" width="130" height="26" rx="4" fill="#4da3d8"/>
+    <rect x="950" y="310" width="110" height="26" rx="4" fill="#e88ca0"/>
+    <rect x="850" y="350" width="90" height="26" rx="4" fill="#4da3d8"/>
+    <rect x="950" y="350" width="70" height="26" rx="4" fill="#e88ca0"/>
+  </g>
+  <text x="70" y="170" font-family="Helvetica, Arial, sans-serif" font-size="92" font-weight="700" fill="#ffffff">HK<tspan fill="#7fc4ee">Pop</tspan>Live</text>
+  <text x="74" y="245" font-family="Helvetica, Arial, sans-serif" font-size="42" fill="#cfe7f5">香港人口即時估算</text>
+  <text x="74" y="310" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#9fc6de">Births · Deaths · Net migration</text>
+  <text x="74" y="355" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#9fc6de">Single-age pyramid · 1961–2046 · 18 districts</text>
+  <text x="74" y="460" font-family="Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#ffffff">7,518,300</text>
+  <text x="74" y="505" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#9fc6de">C&amp;SD mid-2026 provisional population · Hong Kong open data</text>
+  <text x="70" y="605" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#7fc4ee">hkpoplive.henrylok.me</text>
+</svg>

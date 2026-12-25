@@ -5,7 +5,7 @@
 Live site: <https://hkpoplive.henrylok.me/>
 
 HKPopLive is a static, dependency-free website (vanilla HTML/CSS/JS, no build
-step) that runs identically on GitHub Pages and Cloudflare Pages. Every live
+step) deployed on Cloudflare Pages. Every live
 figure is a transparent model estimate anchored to official Hong Kong open
 data — never a claimed real-time headcount. Each number on the site is
 labelled **official baseline**, **model estimate**, or **Immigration
@@ -113,9 +113,8 @@ data/districts.json         18-district statistics
 scripts/build_data.py       Rebuild data files from raw downloads in data-raw/
 scripts/update_border.py    Fetch + validate ImmD CSV, rebuild data/border.json
 tests/run-tests.js          Node test suite (data, model, i18n, hygiene)
-docs/workflows/ci.yml            Tests on push/PR (copy to .github/workflows/)
-docs/workflows/update-data.yml   Daily border-data update (commits only on change)
-docs/workflows/pages.yml         GitHub Pages deployment
+.github/workflows/ci.yml        Tests on push/PR
+.github/workflows/update-data.yml  Daily border-data update (commits only on change)
 ```
 
 ## Run locally
@@ -128,32 +127,7 @@ node tests/run-tests.js
 
 ## Deployment
 
-### GitHub Pages
-
-Fastest route (no workflows needed, the site is plain static files at the
-repository root):
-
-1. Repository **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
-3. Branch: **`main`**, folder: **`/ (root)`**, then **Save**.
-
-> Note on workflow files: the three GitHub Actions workflows live in
-> `docs/workflows/` because the automation that published this repository
-> does not hold GitHub's `workflows` permission and cannot write to
-> `.github/workflows/`. To activate CI, the daily data update and the
-> Actions-based Pages deployment, copy the three files into
-> `.github/workflows/` (GitHub web UI: **Add file → Create new file**, name it
-> e.g. `.github/workflows/ci.yml`, paste the contents of
-> `docs/workflows/ci.yml`; repeat for the other two), or grant the Muse
-> GitHub App the workflows permission and ask Muse to push them. If you use
-> the Actions Pages workflow, switch the Pages source to **GitHub Actions**.
-
-The site then serves at `https://henrylok0.github.io/HKPopLive/`.
-To use the custom domain on GitHub Pages instead: Settings → Pages → Custom
-domain → `hkpoplive.henrylok.me`, and add a DNS `CNAME` record
-`hkpoplive → henrylok0.github.io` (remove any conflicting A/AAAA records).
-
-### Cloudflare Pages (recommended primary)
+### Cloudflare Pages
 
 1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
 2. Select the `HenryLok0/HKPopLive` repository and the `main` branch.
@@ -168,7 +142,7 @@ domain → `hkpoplive.henrylok.me`, and add a DNS `CNAME` record
    project's `*.pages.dev` hostname.
 
 Daily data commits from the update workflow trigger a fresh production
-deployment automatically on both platforms.
+deployment automatically on Cloudflare Pages.
 
 ### Repository metadata, social preview and search (owner manual steps)
 
@@ -180,8 +154,11 @@ about two minutes:
    single-age pyramid, 18 districts (open data)"; website
    `https://hkpoplive.henrylok.me/`; topics: `hong-kong`, `population`,
    `open-data`, `demographics`, `data-visualisation`, `cloudflare-pages`.
-2. **Settings → General → Social preview → Upload** `docs/social-preview.png`
-   (1200×630, already in this repo and referenced by the site's OG tags).
+2. Optional: **Settings → General → Social preview → Upload** a 1200×630
+   PNG for the best platform support. The site's OG/Twitter tags currently
+   point at the committed `docs/social-preview.svg` (some platforms do not
+   render SVG previews); uploading a PNG and switching the two meta tags in
+   `index.html` back to `.png` improves share cards.
 3. Google Search Console: add property `hkpoplive.henrylok.me` (domain
    property, verify by the DNS TXT record it gives you), then
    **Sitemaps → submit** `sitemap.xml`. Bing Webmaster Tools: import from

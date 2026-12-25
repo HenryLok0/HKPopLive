@@ -260,8 +260,15 @@ check("district boundaries match district codes", () => {
   }
   assert.ok(fs.statSync(path.join(root, "data/districts-geo.json")).size < 500000);
 });
-check("social preview PNG is 1200x630", () => {
-  const buf = fs.readFileSync(path.join(root, "docs/social-preview.png"));
+check("social preview is 1200x630 (SVG committed; PNG optional)", () => {
+  const svg = fs.readFileSync(path.join(root, "docs/social-preview.svg"), "utf8");
+  assert.ok(svg.includes('width="1200"') && svg.includes('height="630"'), "SVG dimensions");
+  const pngPath = path.join(root, "docs/social-preview.png");
+  if (!fs.existsSync(pngPath)) {
+    console.log("     (skip PNG check: docs/social-preview.png not in repo)");
+    return;
+  }
+  const buf = fs.readFileSync(pngPath);
   assert.strictEqual(buf.readUInt32BE(16), 1200);
   assert.strictEqual(buf.readUInt32BE(20), 630);
 });
