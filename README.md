@@ -3,7 +3,6 @@
 **Hong Kong's resident population, estimated live — births, deaths and net migration at a glance.**
 
 Live site: <https://hkpoplive.henrylok.me/>
-GitHub Pages mirror: <https://henrylok0.github.io/HKPopLive/>
 
 HKPopLive is a static, dependency-free website (vanilla HTML/CSS/JS, no build
 step) that runs identically on GitHub Pages and Cloudflare Pages. Every live
