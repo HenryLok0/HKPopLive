@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HKPopLive embed</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#0b3b5e;color:#fff}
+.box{padding:14px 16px}
+.label{font-size:.8rem;color:#bcd6e8}
+.num{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.sub{font-size:.82rem;color:#dbe9f2}
+a{color:#7fd1d9;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="label">香港估算居港人口 · HK resident population (model estimate)</div>
+  <div class="num" id="n">7,518,300</div>
+  <div class="sub" id="s"></div>
+  <div class="sub"><a href="https://hkpoplive.henrylok.me/" target="_blank" rel="noopener">HKPopLive</a> · 模型估算，基準：統計處 2026 年年中人口</div>
+</div>
+<script src="assets/engine.js"></script>
+<script>
+(function(){
+  function render(){
+    var s=window.HKPopEngine.snapshot(Date.now());
+    document.getElementById('n').textContent=s.population.toLocaleString('en-US');
+    document.getElementById('s').textContent='今日 出生 '+s.today.births.count+
+      ' · 死亡 '+s.today.deaths.count+' · 淨遷移 +'+s.today.migration.count;
+  }
+  render(); setInterval(render,1000);
+})();
+</script>
+</body>
+</html>

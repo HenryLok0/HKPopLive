@@ -1,0 +1,29 @@
+{
+  "name": "HKPopLive static API",
+  "version": 1,
+  "generated": "2026-12-25",
+  "description": "Hong Kong resident population baseline, vital-event rates and open-data endpoints. Live figures on the site are a deterministic model from the mid-2026 official baseline; see methodology.",
+  "baseline": {
+    "label": "mid-2026 provisional",
+    "total": 7518300,
+    "male": 3411200,
+    "female": 4107100
+  },
+  "annual_rates_mid2025_mid2026": {
+    "births": 29700,
+    "deaths": 50100,
+    "net_migration": 39800,
+    "net_change": 19400
+  },
+  "endpoints": {
+    "population_by_age_sex_json": "data/population.json",
+    "population_by_age_sex_csv": "population-by-age-sex.csv",
+    "border_daily_json": "data/border.json",
+    "districts_json": "data/districts.json"
+  },
+  "sources": [
+    "C&SD Tables 110-01002, 110-01002A, 110-02001, 110-06811, 110-06831",
+    "Immigration Department daily passenger traffic (DATA.GOV.HK)"
+  ],
+  "licence_note": "Data under the respective Hong Kong open-data terms with attribution; site code all rights reserved."
+}

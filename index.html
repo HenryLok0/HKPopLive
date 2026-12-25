@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HKPopLive｜香港人口即時估算</title>
+<meta name="description" content="香港人口即時估算：出生、死亡、淨遷移逐秒推算，逐歲年齡金字塔、外傭切換、1961–2046 年份播放、18 區人口，全部用香港開放數據。">
+<link rel="canonical" href="https://hkpoplive.henrylok.me/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HKPopLive｜香港人口即時估算">
+<meta property="og:description" content="Hong Kong population live estimate: births, deaths, net migration, single-age pyramid, 1961–2046 playback and 18 districts, from Hong Kong open data.">
+<meta property="og:url" content="https://hkpoplive.henrylok.me/">
+<meta property="og:image" content="https://hkpoplive.henrylok.me/assets/icon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b3b5e">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"HKPopLive","url":"https://hkpoplive.henrylok.me/","description":"Hong Kong resident population live estimate with births, deaths, net migration and single-age pyramid from Hong Kong open data.","inLanguage":["zh-HK","zh-CN","en"]}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="#top" aria-label="HKPopLive">HK<span>Pop</span>Live</a>
+    <nav aria-label="Sections">
+      <a href="#clock" data-i18n="nav_clock">人口鐘</a>
+      <a href="#pyramid" data-i18n="nav_pyramid">年齡金字塔</a>
+      <a href="#cohort" data-i18n="nav_cohort">你嗰代</a>
+      <a href="#districts" data-i18n="nav_districts">18 區</a>
+      <a href="#method" data-i18n="nav_method">方法同數據來源</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="zh-HK">繁</button>
+      <button type="button" data-lang="zh-CN">简</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <section class="hero" id="clock">
+    <p class="tagline" data-i18n="tagline">香港而家有幾多人？出生、死亡、遷移，一眼睇晒。</p>
+    <p class="clock-label"><span data-i18n="clock_label">估算居港人口（模型推算）</span>
+      <span class="badge badge-model" data-i18n="model_estimate">模型估算</span></p>
+    <div class="clock" id="pop-clock" aria-live="off">7,518,300</div>
+    <p class="clock-note" data-i18n="clock_note"></p>
+    <p class="baseline-line"><span class="badge badge-official" data-i18n="official_baseline">官方基準</span>
+      <span id="baseline-line">2026 年年中臨時人口 7,518,300（男 3,411,200／女 4,107,100）</span></p>
+
+    <div class="cards" id="today-cards">
+      <article class="card card-birth">
+        <h3><span data-i18n="births">出生</span> · <span data-i18n="today">今日</span></h3>
+        <p class="card-num" id="today-births">–</p>
+        <p class="card-sub" id="today-births-range"></p>
+      </article>
+      <article class="card card-death">
+        <h3><span data-i18n="deaths">死亡</span> · <span data-i18n="today">今日</span></h3>
+        <p class="card-num" id="today-deaths">–</p>
+        <p class="card-sub" id="today-deaths-range"></p>
+      </article>
+      <article class="card card-mig">
+        <h3><span data-i18n="net_migration">淨遷移</span> · <span data-i18n="today">今日</span></h3>
+        <p class="card-num" id="today-migration">–</p>
+        <p class="card-sub" id="today-migration-range"></p>
+      </article>
+      <article class="card card-net">
+        <h3><span data-i18n="net_change">淨變化</span> · <span data-i18n="today">今日</span></h3>
+        <p class="card-num" id="today-net">–</p>
+        <p class="card-sub" id="since-baseline"></p>
+      </article>
+    </div>
+
+    <div class="ticker-row">
+      <p id="ticker" class="ticker" aria-live="polite"></p>
+      <button type="button" id="ticker-toggle" class="btn btn-ghost" aria-pressed="true"></button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="waterfall-h">
+    <h2 id="waterfall-h" data-i18n="waterfall_title"></h2>
+    <p class="note" data-i18n="waterfall_note"></p>
+    <div id="waterfall" class="waterfall" role="img" aria-label="Waterfall: births minus deaths plus net migration"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="border-h">
+    <h2 id="border-h"><span data-i18n="border_title"></span>
+      <span class="badge badge-actual" data-i18n="actual_yesterday"></span></h2>
+    <p class="note" data-i18n="border_note"></p>
+    <p class="note"><span data-i18n="border_date"></span>：<strong id="border-date">–</strong>
+      · <span data-i18n="inbound"></span> <strong id="border-in">–</strong>
+      · <span data-i18n="outbound"></span> <strong id="border-out">–</strong></p>
+    <div class="cards cards-3" id="border-cards"></div>
+    <h3 data-i18n="busiest_points"></h3>
+    <div class="table-scroll"><table id="border-table">
+      <thead><tr><th scope="col">管制站 Control point</th><th scope="col" data-i18n="inbound"></th>
+      <th scope="col" data-i18n="outbound"></th><th scope="col" data-i18n="net_flow"></th></tr></thead>
+      <tbody></tbody></table></div>
+  </section>
+
+  <section class="panel" id="pyramid" aria-labelledby="pyramid-h">
+    <h2 id="pyramid-h" data-i18n="pyramid_title"></h2>
+    <p class="note" data-i18n="pyramid_note"></p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="FDH toggle">
+        <button type="button" id="fdh-incl" class="seg-btn is-active" aria-pressed="true" data-i18n="include_fdh"></button>
+        <button type="button" id="fdh-excl" class="seg-btn" aria-pressed="false" data-i18n="exclude_fdh"></button>
+      </div>
+      <p class="note inline-note" data-i18n="fdh_note"></p>
+    </div>
+    <div class="pyramid-wrap">
+      <canvas id="pyramid-canvas" width="900" height="560" role="img"
+        aria-label="Population pyramid by single year of age and sex"></canvas>
+      <div id="pyramid-tooltip" class="tooltip" hidden></div>
+    </div>
+    <p class="legend"><span class="swatch swatch-male"></span><span data-i18n="male"></span>
+      <span class="swatch swatch-female"></span><span data-i18n="female"></span>
+      <span id="pyramid-mode" class="badge badge-model"></span>
+      <strong id="pyramid-total"></strong></p>
+
+    <fieldset class="age-selector">
+      <legend data-i18n="age_selector"></legend>
+      <div class="seg" id="age-presets">
+        <button type="button" class="seg-btn" data-range="0-14">0–14</button>
+        <button type="button" class="seg-btn" data-range="15-64">15–64</button>
+        <button type="button" class="seg-btn" data-range="65-85">65+</button>
+        <button type="button" class="seg-btn" data-range="18-18">18</button>
+        <button type="button" class="seg-btn" data-range="30-30">30</button>
+      </div>
+      <label><span data-i18n="custom_range"></span>
+        <span data-i18n="from"></span> <input type="number" id="age-from" min="0" max="85" value="25">
+        <span data-i18n="to"></span> <input type="number" id="age-to" min="0" max="85" value="44">
+        <span data-i18n="age"></span></label>
+      <p class="age-result" id="age-result" aria-live="polite"></p>
+    </fieldset>
+
+    <h3 data-i18n="year_title"></h3>
+    <p class="note" data-i18n="year_note"></p>
+    <div class="controls year-controls">
+      <button type="button" id="year-play" class="btn" aria-pressed="false"></button>
+      <input type="range" id="year-slider" min="1961" max="2046" step="1" value="2026"
+        aria-label="Year">
+      <output id="year-output" for="year-slider">2026</output>
+      <label><span data-i18n="compare_year"></span>
+        <select id="compare-year"><option value="">—</option></select></label>
+      <button type="button" id="year-live" class="btn btn-ghost"></button>
+    </div>
+  </section>
+
+  <section class="panel" id="cohort" aria-labelledby="cohort-h">
+    <h2 id="cohort-h" data-i18n="cohort_title"></h2>
+    <p class="note" data-i18n="cohort_note"></p>
+    <form id="cohort-form" class="controls">
+      <label><span data-i18n="birth_year"></span>
+        <input type="number" id="birth-year" min="1920" max="2026" value="1996" required></label>
+      <button type="submit" class="btn">OK</button>
+    </form>
+    <div class="cards cards-3" id="cohort-result" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="indicators-h">
+    <h2 id="indicators-h" data-i18n="indicators_title"></h2>
+    <div class="cards" id="indicator-cards"></div>
+  </section>
+
+  <section class="panel" id="districts" aria-labelledby="districts-h">
+    <h2 id="districts-h" data-i18n="districts_title"></h2>
+    <p class="note" data-i18n="districts_note"></p>
+    <div class="district-grid" id="district-grid"></div>
+    <div id="district-detail" class="district-detail" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="method" aria-labelledby="method-h">
+    <h2 id="method-h" data-i18n="method_title"></h2>
+    <div class="method-lang" data-method="zh-HK">
+      <h3>點樣推算</h3>
+      <ul>
+        <li><strong>基準</strong>：統計處 2026 年年中臨時人口 7,518,300（男 3,411,200、女 4,107,100），逐歲男女分佈嚟自表 110-01002；唔包外傭版本嚟自表 110-01002A（總數 7,162,600）。兩表總數同官方頭條數字完全對得上，唔使調整。</li>
+        <li><strong>即時鐘</strong>：出生、死亡、淨遷移係非齊次泊松過程，年率用官方 2025 年中至 2026 年中流量（29,700／50,100／+39,800），再乘月份、星期、時段權重（例如出生平日日間較多、死亡冬天同清晨較多）。每 5 分鐘時段嘅事件數由固定種子雜湊決定，所以所有訪客同一秒見到同一個數，重新整理唔會歸零。</li>
+        <li><strong>不確定範圍</strong>：今日累計旁邊嘅範圍係泊松分佈約 95% 區間，唔係官方數字。</li>
+        <li><strong>死亡年齡分佈</strong>：用 Gompertz 型逐歲死亡率（男女分開），正規化到官方全年死亡總數同 2025 年死亡性別比例；出生性別比例用 2025 年數字（男 16,200／女 14,900）。淨遷移年齡分佈集中喺工作年齡，男女比例假設 47：53，呢啲係模型假設。</li>
+        <li><strong>金字塔即時微調</strong>：按距離基準日嘅日數做生日推移（日數 ÷ 365.25），再加累計出生、減累計死亡（按年齡權重）、加累計淨遷移（按年齡分佈）。</li>
+        <li><strong>年份播放</strong>：1961–2026 係表 110-01002 逐歲歷史數據（唔包外傭由 1982 年起，表 110-01002A）。2027–2046 係世代組成模型：逐年老化、死亡率每年改善 0.5%、出生逐步回升（跟統計處生育回升假設方向），淨遷移校準到 2046 年總數等於統計處推算 8,190,400（唔包外傭錨點約 7,610,000，由 65 歲以上佔 36% 反推）。模型得出 2046 年 65 歲以上佔比約 34–35%，同統計處 36%（唔包外傭）有差距，呢個係模型限制，唔好當官方推算。</li>
+        <li><strong>百歲老人</strong>：由 85 歲以上人口按死亡率尾部分佈估算，誤差可以好大，只作參考。</li>
+        <li><strong>過關人次</strong>：入境處每日出入境統計（DATA.GOV.HK），每日自動更新。人次唔等於人數，唔會用嚟調整居港人口。</li>
+        <li><strong>18 區</strong>：2025 年陸上非住院人口，表 110-06811（人口同年齡組別）、110-06831（年齡中位數）、110-02001（面積同密度）。</li>
+      </ul>
+      <h3>數據來源</h3>
+      <ul>
+        <li>政府統計處網上統計表 API：110-01002、110-01002A、110-02001、110-06811、110-06831（censtatd.gov.hk）</li>
+        <li>入境事務處每日出入境人次統計（DATA.GOV.HK / immd.gov.hk）</li>
+        <li>統計處《香港人口推算 2022–2046》2046 年頭條數字；2025 年出生時平均預期壽命（男 83.3、女 88.7）</li>
+      </ul>
+    </div>
+    <div class="method-lang" data-method="zh-CN" hidden>
+      <h3>如何推算</h3>
+      <ul>
+        <li><strong>基准</strong>：统计处 2026 年年中临时人口 7,518,300，逐岁男女分布来自表 110-01002；不包括外佣版本来自表 110-01002A（总数 7,162,600）。</li>
+        <li><strong>实时钟</strong>：出生、死亡、净迁移是非齐次泊松过程，年率用官方 2025 年中至 2026 年中流量（29,700／50,100／+39,800），再乘月份、星期、时段权重。每 5 分钟时段的事件数由固定种子哈希决定，所有访客同一秒看到同一个数，刷新不会归零。</li>
+        <li><strong>不确定范围</strong>：今日累计旁的范围是泊松分布约 95% 区间，不是官方数字。</li>
+        <li><strong>死亡年龄分布</strong>：Gompertz 型逐岁死亡率，正规化到官方全年死亡总数与 2025 年死亡性别比例；出生性别比例用 2025 年数字。净迁移年龄分布集中在工作年龄，男女比例假设 47：53，属模型假设。</li>
+        <li><strong>年份播放</strong>：1961–2026 是官方逐岁历史数据；2027–2046 是世代组成模型，锚定统计处 2046 年总人口推算 8,190,400，不是官方逐岁推算。</li>
+        <li><strong>过关人次</strong>：入境处每日出入境统计，每日自动更新；人次不等于人数，不会用来调整居港人口。</li>
+        <li><strong>18 区</strong>：2025 年陆上非住院人口，表 110-06811、110-06831、110-02001。</li>
+      </ul>
+    </div>
+    <div class="method-lang" data-method="en" hidden>
+      <h3>How the estimate works</h3>
+      <ul>
+        <li><strong>Baseline</strong>: C&amp;SD mid-2026 provisional population 7,518,300 (male 3,411,200; female 4,107,100), single-age distribution from Table 110-01002; excluding-FDH version from Table 110-01002A (total 7,162,600). Table sums reconcile exactly with the official headline totals.</li>
+        <li><strong>Live clock</strong>: births, deaths and net migration are non-homogeneous Poisson processes using official mid-2025 to mid-2026 flows (29,700 / 50,100 / +39,800 per year) with month, weekday and hour-of-day weights. Each 5-minute slot's event count comes from a seeded hash, so every visitor sees identical numbers at the same instant and refreshing never resets the counters.</li>
+        <li><strong>Uncertainty ranges</strong> beside today's counters are approximate 95% Poisson intervals, not official figures.</li>
+        <li><strong>Age distribution of deaths</strong>: Gompertz-style age/sex mortality normalised to the official annual death total and the 2025 sex split of deaths; birth sex ratio from 2025 (16,200 male / 14,900 female). Net-migration age profile is concentrated at working ages with an assumed 47:53 sex split — model assumptions.</li>
+        <li><strong>Year playback</strong>: 1961–2026 are official single-age history (excluding-FDH from 1982). 2027–2046 are a cohort-component model anchored to the C&amp;SD 2046 projected total of 8,190,400; the model's 2046 elderly share (about 34–35%) differs from C&amp;SD's 36% excluding FDHs, a known model limitation.</li>
+        <li><strong>Border crossings</strong>: Immigration Department daily passenger traffic via DATA.GOV.HK, auto-updated daily. Trips are not people and never adjust the resident population.</li>
+        <li><strong>Districts</strong>: 2025 land-based non-institutional population, Tables 110-06811, 110-06831 and 110-02001.</li>
+      </ul>
+    </div>
+    <p class="downloads">
+      <a class="btn btn-ghost" href="population-by-age-sex.csv" download data-i18n="download_csv"></a>
+      <a class="btn btn-ghost" href="api.json" data-i18n="api_json"></a>
+      <a class="btn btn-ghost" href="data/population.json">data/population.json</a>
+      <a class="btn btn-ghost" href="data/border.json">data/border.json</a>
+      <a class="btn btn-ghost" href="data/districts.json">data/districts.json</a>
+    </p>
+    <h3 data-i18n="embed_title"></h3>
+    <pre class="embed-code"><code>&lt;iframe src="https://hkpoplive.henrylok.me/embed.html" width="340" height="150" style="border:0" title="HKPopLive"&gt;&lt;/iframe&gt;</code></pre>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p data-i18n="footer_note"></p>
+  <p><a href="https://github.com/HenryLok0/HKPopLive">GitHub: HenryLok0/HKPopLive</a></p>
+</footer>
+
+<script src="assets/engine.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

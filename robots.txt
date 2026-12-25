@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hkpoplive.henrylok.me/sitemap.xml

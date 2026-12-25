@@ -1,0 +1,14 @@
+{
+  "name": "HKPopLive",
+  "short_name": "HKPopLive",
+  "description": "Hong Kong resident population live estimate from open data",
+  "lang": "zh-HK",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0b3b5e",
+  "theme_color": "#0b3b5e",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
