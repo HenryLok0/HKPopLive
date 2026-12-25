@@ -19,11 +19,16 @@
     "population_by_age_sex_json": "data/population.json",
     "population_by_age_sex_csv": "population-by-age-sex.csv",
     "border_daily_json": "data/border.json",
-    "districts_json": "data/districts.json"
+    "districts_json": "data/districts.json",
+    "extra_statistics_json": "data/extra.json",
+    "district_boundaries_geojson": "data/districts-geo.json"
   },
   "sources": [
     "C&SD Tables 110-01002, 110-01002A, 110-02001, 110-06811, 110-06831",
-    "Immigration Department daily passenger traffic (DATA.GOV.HK)"
+    "Immigration Department daily passenger traffic (DATA.GOV.HK)",
+    "C&SD Tables 115-01015, 115-92001, 115-01016, 210-06101, 130-06601, 130-06602",
+    "Department of Health leading causes of death",
+    "Home Affairs Department district boundaries via DATA.GOV.HK"
   ],
   "licence_note": "Data under the respective Hong Kong open-data terms with attribution; site code all rights reserved."
 }
