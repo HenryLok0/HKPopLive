@@ -5,7 +5,8 @@
   var E = window.HKPopEngine, STR = window.HKPopI18n;
   var state = {
     lang: "zh-HK", fdh: "incl", mode: "live", year: 2026, compare: null,
-    data: null, border: null, districts: null,
+    data: null, border: null, districts: null, extra: null, geo: null,
+    districtMetric: "population_2025", selectedDistrict: null,
     projections: {}, playing: false, playTimer: null,
     displayPyr: null, targetPyr: null, tweenStart: 0, tweenFrom: null,
     prevCounts: null, tickerOn: true, pageLoadMs: Date.now(), prevDisplay: null
@@ -40,6 +41,7 @@
       el.hidden = el.getAttribute("data-method") !== lang;
     });
     $("ticker-toggle").textContent = state.tickerOn ? t("ticker_on") : t("ticker_off");
+    updateThemeButton();
     $("year-play").textContent = state.playing ? t("pause") : t("play");
     $("year-live").textContent = t("live_now");
     try { localStorage.setItem("hkpop_lang", lang); } catch (e) {}
@@ -121,6 +123,7 @@
       });
     }
     state.prevDisplay = disp;
+    $("mini-pop").textContent = fmt(snap.population);
     var map = [["births", "today-births"], ["deaths", "today-deaths"], ["migration", "today-migration"]];
     map.forEach(function (pair) {
       var d = snap.today[pair[0]];
@@ -332,14 +335,11 @@
     state.districts.districts.forEach(function (d) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "district-btn";
+      b.setAttribute("data-code", d.code);
       b.innerHTML = '<span class="d-name"></span><span class="d-pop"></span>';
       b.querySelector(".d-name").textContent = districtName(d);
       b.querySelector(".d-pop").textContent = fmt(d.population_2025) + " " + t("people");
-      b.addEventListener("click", function () {
-        grid.querySelectorAll(".district-btn").forEach(function (x) { x.classList.remove("is-active"); });
-        b.classList.add("is-active");
-        renderDistrictDetail(d);
-      });
+      b.addEventListener("click", function () { selectDistrict(d); });
       grid.appendChild(b);
     });
   }
@@ -363,10 +363,212 @@
       "</tbody></table></div>";
   }
 
+
+  /* ---------- milestones & humanised ---------- */
+  function fmtDate(ms) {
+    var d = new Date(ms + 8 * 3600 * 1000);
+    return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") +
+      "-" + String(d.getUTCDate()).padStart(2, "0");
+  }
+  function renderMilestones() {
+    if (!state.data) return;
+    var now = Date.now(), ms = E.milestone(now), snap = E.snapshot(now);
+    var ind = E.indicators(E.livePyramid(basePyramid(), now));
+    $("milestone-cards").innerHTML = [
+      [t("milestone_next"), fmt(ms.target),
+       t("milestone_eta").replace("{date}", fmtDate(ms.eta_ms))],
+      [t("births_ytd"), fmt(E.birthsYearToDate(now)), t("births_ytd_sub")],
+      [t("ind_elderly"), fmt(ind.aged_65_plus),
+       ind.elderly_share_pct.toFixed(1) + "% · " + t("model_estimate")]
+    ].map(function (c) {
+      return '<article class="card"><h3>' + c[0] + '</h3><p class="card-num">' + c[1] +
+        '</p><p class="card-sub">' + c[2] + "</p></article>";
+    }).join("");
+    var items = [
+      t("human_elderly").replace("{n}", (100 / ind.elderly_share_pct).toFixed(1)),
+      t("human_births").replace("{n}", Math.max(1, Math.round(snap.today.births.count / 25))),
+      t("human_median").replace("{n}", ind.median_age.toFixed(0)),
+      t("human_female").replace("{n}", fmt(ind.female - ind.male))
+    ];
+    $("human-list").innerHTML = items.map(function (i) { return "<li>" + i + "</li>"; }).join("");
+  }
+
+  /* ---------- share card ---------- */
+  function drawShareCard() {
+    var now = Date.now(), snap = E.snapshot(now);
+    var c = document.createElement("canvas");
+    c.width = 1200; c.height = 630;
+    var g = c.getContext("2d");
+    var grad = g.createLinearGradient(0, 0, 1200, 630);
+    grad.addColorStop(0, "#0b3b5e"); grad.addColorStop(1, "#0e7c86");
+    g.fillStyle = grad; g.fillRect(0, 0, 1200, 630);
+    g.fillStyle = "#7fd1d9"; g.font = "800 54px sans-serif";
+    g.fillText("HKPopLive", 70, 110);
+    g.fillStyle = "#ffffff"; g.font = "600 34px sans-serif";
+    g.fillText(t("clock_label"), 70, 185);
+    g.font = "800 128px sans-serif";
+    g.fillText(fmt(snap.population), 66, 330);
+    g.font = "600 40px sans-serif";
+    var net = snap.today.births.count - snap.today.deaths.count + snap.today.migration.count;
+    g.fillText(t("today") + "  " + t("births") + " +" + fmt(snap.today.births.count) +
+      " · " + t("deaths") + " −" + fmt(snap.today.deaths.count) +
+      " · " + t("net_migration") + " " + fmtSigned(snap.today.migration.count) +
+      " · " + t("net_change") + " " + fmtSigned(net), 70, 440);
+    g.font = "400 32px sans-serif"; g.fillStyle = "#dbe9f2";
+    g.fillText(fmtDate(now) + " · " + t("model_estimate") + " · hkpoplive.henrylok.me", 70, 540);
+    return c;
+  }
+  function shareCardBlob(cb) { drawShareCard().toBlob(cb, "image/png"); }
+
+  /* ---------- extra official statistics ---------- */
+  function extraLabel(item) {
+    return state.lang === "en" ? item.label_en :
+      state.lang === "zh-CN" ? item.label_zh_cn : item.label_zh_hk;
+  }
+  function renderExtra() {
+    var e = state.extra, sec = $("extra");
+    if (!e) { sec.hidden = true; return; }
+    sec.hidden = false;
+    function card(title, value, sub) {
+      return '<article class="card"><h3>' + title + '</h3><p class="card-num" style="font-size:1.6rem">' +
+        value + '</p><p class="card-sub">' + sub + "</p></article>";
+    }
+    var lab = e.labour, hh = e.households;
+    var labPeriod = state.lang === "en" ? lab.period_label_en :
+      state.lang === "zh-CN" ? lab.period_label_zh_cn : lab.period_label_zh_hk;
+    var hhPeriod = state.lang === "en" ? hh.period_label_en :
+      state.lang === "zh-CN" ? hh.period_label_zh_cn : hh.period_label_zh_hk;
+    $("extra-cards").innerHTML =
+      card(t("marriages") + " (" + e.marriages.year + ")", fmt(e.marriages.value),
+        t("crude_rate") + " " + e.marriages.crude_marriage_rate_per_1000_population) +
+      card(t("divorces") + " (" + e.divorces.year + ")", fmt(e.divorces.value),
+        t("crude_rate") + " " + e.divorces.crude_divorce_rate_per_1000_population) +
+      card(t("labour_force") + " (" + labPeriod + ")", fmt(lab.labour_force),
+        t("unemployment") + " " + lab.unemployment_rate_pct + "%" +
+        (lab.provisional ? " · " + t("provisional") : "")) +
+      card(t("households") + " (" + hhPeriod + ")", fmt(hh.domestic_households),
+        t("household_size") + " " + hh.avg_household_size);
+    var ma = e.births_by_mother_age;
+    var maxPct = Math.max.apply(null, ma.groups.map(function (g) { return g.pct; }));
+    $("mother-age").innerHTML = ma.groups.map(function (g) {
+      return '<div class="bar-row"><span>' + extraLabel(g) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' +
+        (100 * g.pct / maxPct).toFixed(1) + '%"></div></div>' +
+        "<span>" + fmt(g.count) + " · " + g.pct + "%</span></div>";
+    }).join("") + '<p class="note">' + ma.year + " · " + t("total") + " " + fmt(ma.total) + "</p>";
+    var cd = e.top_causes_of_death;
+    var maxCause = cd.causes[0].count;
+    $("causes").innerHTML = cd.causes.map(function (g) {
+      return '<div class="bar-row"><span>' + g.rank + ". " + extraLabel(g) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill cause" style="width:' +
+        (100 * g.count / maxCause).toFixed(1) + '%"></div></div>' +
+        "<span>" + fmt(g.count) + " · " + g.pct + "%</span></div>";
+    }).join("") + '<p class="note">' + cd.year + " · " + t("deaths") + " " + fmt(cd.total_deaths) + "</p>";
+  }
+
+  /* ---------- what-if scenario ---------- */
+  function renderWhatIf() {
+    if (!state.data) return;
+    var fert = parseFloat($("fertility-slider").value);
+    var mig = parseInt($("migration-slider").value, 10);
+    $("fertility-out").textContent = "×" + fert.toFixed(2);
+    $("migration-out").textContent = fmtSigned(mig);
+    var r = E.projectScenario(state.data.including_fdh, fert, mig);
+    $("whatif-result").innerHTML = [
+      [t("whatif_result"), fmt(r.total2046)],
+      [t("whatif_elderly"), r.elderly_share_pct.toFixed(1) + "%"],
+      [t("whatif_median"), r.median_age.toFixed(1) + " " + t("years_unit")]
+    ].map(function (c) {
+      return '<article class="card"><h3>' + c[0] + '</h3><p class="card-num" style="font-size:1.6rem">' +
+        c[1] + "</p></article>";
+    }).join("");
+  }
+
+  /* ---------- district choropleth (lazy-loaded boundaries) ---------- */
+  function selectDistrict(d) {
+    state.selectedDistrict = d.code;
+    document.querySelectorAll(".district-btn").forEach(function (x) {
+      x.classList.toggle("is-active", x.getAttribute("data-code") === d.code);
+    });
+    document.querySelectorAll("#district-map path").forEach(function (x) {
+      x.classList.toggle("is-active", x.getAttribute("data-code") === d.code);
+    });
+    renderDistrictDetail(d);
+  }
+  function renderDistrictMap() {
+    var host = $("district-map");
+    if (!state.geo || !state.districts) { host.innerHTML = ""; return; }
+    var byCode = {};
+    state.districts.districts.forEach(function (d) { byCode[d.code] = d; });
+    var metric = state.districtMetric;
+    var vals = state.districts.districts.map(function (d) { return d[metric]; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var minLon = 180, maxLon = -180, minLat = 90, maxLat = -90;
+    state.geo.features.forEach(function (f) {
+      f.geometry.coordinates.forEach(function (ring) {
+        ring.forEach(function (pt) {
+          if (pt[0] < minLon) minLon = pt[0]; if (pt[0] > maxLon) maxLon = pt[0];
+          if (pt[1] < minLat) minLat = pt[1]; if (pt[1] > maxLat) maxLat = pt[1];
+        });
+      });
+    });
+    var W = 900, H = 560;
+    var sx = W / (maxLon - minLon), sy = H / (maxLat - minLat);
+    var scale = Math.min(sx, sy * 1.05);
+    function proj(pt) {
+      return [((pt[0] - minLon) * scale).toFixed(1),
+              (H - (pt[1] - minLat) * scale * 1.05).toFixed(1)];
+    }
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    function colour(v) {
+      var k = max > min ? (v - min) / (max - min) : 0;
+      var lo = dark ? [19, 50, 66] : [214, 233, 242];
+      var hi = dark ? [53, 182, 194] : [11, 59, 94];
+      return "rgb(" + lo.map(function (c, i) {
+        return Math.round(c + (hi[i] - c) * Math.pow(k, 0.6));
+      }).join(",") + ")";
+    }
+    var paths = state.geo.features.map(function (f) {
+      var d = byCode[f.properties.code];
+      if (!d) return "";
+      var path = f.geometry.coordinates.map(function (ring) {
+        return ring.map(function (pt, i) {
+          var p = proj(pt);
+          return (i === 0 ? "M" : "L") + p[0] + " " + p[1];
+        }).join("") + "Z";
+      }).join("");
+      var label = districtName(d) + " " + fmt(d[metric]) +
+        (metric === "elderly_share_pct" ? "%" : "");
+      return '<path d="' + path + '" fill="' + colour(d[metric]) +
+        '" data-code="' + d.code + '" tabindex="0" role="button" aria-label="' + label +
+        '"><title>' + label + "</title></path>";
+    }).join("");
+    host.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="false">' + paths + "</svg>";
+    host.querySelectorAll("path").forEach(function (p) {
+      function go() { selectDistrict(byCode[p.getAttribute("data-code")]); }
+      p.addEventListener("click", go);
+      p.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); }
+      });
+    });
+    if (state.selectedDistrict && byCode[state.selectedDistrict])
+      selectDistrict(byCode[state.selectedDistrict]);
+  }
+
+  /* ---------- theme ---------- */
+  function updateThemeButton() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var b = $("theme-toggle");
+    if (!b) return;
+    b.textContent = dark ? t("theme_light") : t("theme_dark");
+    b.setAttribute("aria-pressed", dark);
+  }
+
   function renderAll() {
     if (!state.data) return;
-    renderClock(); renderWaterfall(); renderBorder();
-    refreshPyramid(false); renderCohort(); renderDistricts();
+    renderClock(); renderWaterfall(); renderBorder(); renderMilestones();
+    refreshPyramid(false); renderCohort(); renderDistricts(); renderDistrictMap();
+    renderExtra(); renderWhatIf();
   }
 
   /* ---------- events ---------- */
@@ -458,6 +660,70 @@
         " " + fmt(pyr[sex][age]);
     });
     canvas.addEventListener("mouseleave", function () { $("pyramid-tooltip").hidden = true; });
+    $("theme-toggle").addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (dark) document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", "dark");
+      try { localStorage.setItem("hkpop_theme", dark ? "light" : "dark"); } catch (e) {}
+      updateThemeButton(); renderDistrictMap(); refreshPyramid(false);
+    });
+    $("share-card-btn").addEventListener("click", function () {
+      shareCardBlob(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "hkpoplive-" + fmtDate(Date.now()) + ".png";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      });
+    });
+    $("share-btn").addEventListener("click", function () {
+      var url = "https://hkpoplive.henrylok.me/";
+      var text = t("share_title") + " " + fmt(E.snapshot(Date.now()).population);
+      if (navigator.share) {
+        shareCardBlob(function (blob) {
+          var file = new File([blob], "hkpoplive.png", { type: "image/png" });
+          var payload = { title: t("share_title"), text: text, url: url };
+          if (navigator.canShare && navigator.canShare({ files: [file] }))
+            payload.files = [file];
+          navigator.share(payload).catch(function () {});
+        });
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text + " " + url);
+        this.textContent = t("copied");
+        var btn = this;
+        setTimeout(function () { btn.textContent = t("share_now"); }, 2000);
+      }
+    });
+    $("cohort-copy").addEventListener("click", function () {
+      var url = location.origin + location.pathname +
+        "?cohort=" + encodeURIComponent($("birth-year").value) + "#cohort";
+      if (navigator.clipboard) navigator.clipboard.writeText(url);
+      this.textContent = t("copied");
+      var btn = this;
+      setTimeout(function () { btn.textContent = t("copy_link"); }, 2000);
+    });
+    ["fertility-slider", "migration-slider"].forEach(function (id) {
+      $(id).addEventListener("input", renderWhatIf);
+    });
+    $("whatif-reset").addEventListener("click", function () {
+      $("fertility-slider").value = 1;
+      if (state.projections.incl)
+        $("migration-slider").value =
+          Math.round(state.projections.incl.calibrated_migration_per_year / 5000) * 5000;
+      renderWhatIf();
+    });
+    document.querySelectorAll("#district-metric .seg-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.districtMetric = b.getAttribute("data-metric");
+        document.querySelectorAll("#district-metric .seg-btn").forEach(function (x) {
+          x.classList.toggle("is-active", x === b);
+        });
+        renderDistrictMap();
+      });
+    });
+    window.addEventListener("scroll", function () {
+      $("mini-counter").hidden = window.scrollY < 520;
+    }, { passive: true });
     var resizeTimer;
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
@@ -475,13 +741,31 @@
     });
     initEvents();
     applyLang(detectLang());
+    var cohortParam = new URLSearchParams(location.search).get("cohort");
+    if (cohortParam && /^\d{4}$/.test(cohortParam)) $("birth-year").value = cohortParam;
     Promise.all([loadJSON("data/population.json"), loadJSON("data/border.json"),
-                 loadJSON("data/districts.json")])
+                 loadJSON("data/districts.json"),
+                 loadJSON("data/extra.json").catch(function () { return null; })])
       .then(function (res) {
         state.data = res[0]; state.border = res[1]; state.districts = res[2];
+        state.extra = res[3];
         state.projections.incl = E.project(state.data.including_fdh, 8190400);
         state.projections.excl = E.project(state.data.excluding_fdh, 7610000);
+        $("migration-slider").value =
+          Math.round(state.projections.incl.calibrated_migration_per_year / 5000) * 5000;
         renderAll();
+        var mapHost = $("district-map");
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(function (entries) {
+            if (entries.some(function (e) { return e.isIntersecting; })) {
+              io.disconnect();
+              loadJSON("data/districts-geo.json").then(function (geo) {
+                state.geo = geo; renderDistrictMap();
+              }).catch(function () {});
+            }
+          }, { rootMargin: "400px" });
+          io.observe(mapHost);
+        }
         setInterval(renderClock, 250);
         setInterval(function () {
           if (state.mode === "live") refreshPyramid(false);

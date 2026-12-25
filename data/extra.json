@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "fetched": "2026-12-25",
+    "description": "Supplementary Hong Kong indicators for HKPopLive, each at its latest available reference period when fetched. Figures are official published values except births_by_mother_age counts, which are documented estimates (see that section).",
+    "sources": [
+      "Census and Statistics Department (C&SD) Table 115-01015 Number of marriages by type: https://www.censtatd.gov.hk/api/get.php?id=115-01015&lang=en&full_series=1",
+      "C&SD Table 115-92001 Divorce statistics: https://www.censtatd.gov.hk/api/get.php?id=115-92001&lang=en&full_series=1",
+      "C&SD Table 115-01011 Vital events (crude marriage/divorce rates): https://www.censtatd.gov.hk/api/get.php?id=115-01011&lang=en&full_series=1",
+      "C&SD Table 115-01016 Age specific fertility rates: https://www.censtatd.gov.hk/api/get.php?id=115-01016&lang=en&full_series=1",
+      "C&SD Table 115-01012A Monthly number of live births by sex (2025 total): https://www.censtatd.gov.hk/api/get.php?id=115-01012A&lang=en&full_series=1",
+      "C&SD Table 110-01002A mid-2025 female population excluding foreign domestic helpers, via data/population.json history_excluding_fdh (used only to derive the mother-age distribution)",
+      "Department of Health, Centre for Health Protection: Number of registered deaths by leading cause of death, 2001-2025: https://www.chp.gov.hk/en/statistics/data/10/27/380.html",
+      "C&SD Table 210-06101 Statistics on labour force, employment, unemployment and underemployment: https://www.censtatd.gov.hk/api/get.php?id=210-06101&lang=en&full_series=1",
+      "C&SD Table 130-06601 Domestic households by household size: https://www.censtatd.gov.hk/api/get.php?id=130-06601&lang=en&full_series=1",
+      "C&SD Table 130-06602 Average household size by type of housing: https://www.censtatd.gov.hk/api/get.php?id=130-06602&lang=en&full_series=1"
+    ],
+    "definitions": {
+      "marriages": "Marriages registered in Hong Kong in the calendar year (all types).",
+      "divorces": "Divorce decrees granted in the calendar year (C&SD Table 115-92001, \"Divorce decrees\"); not applications filed.",
+      "births_by_mother_age": "Estimated distribution of 2025 live births by mother’s age group; see method in that section. Counts are estimates, not directly published counts.",
+      "top_causes_of_death": "Registered deaths by leading cause (ICD-10 groups), ranked by 2025 count; deaths registered under the Births and Deaths Registration Ordinance (Cap. 174).",
+      "labour": "General Household Survey three-month moving period; labour force = land-based non-institutional population aged 15+ who were employed or unemployed. Unemployment rate = unemployed as % of labour force.",
+      "households": "Domestic households (General Household Survey): persons living together making common provision for essentials for living; average household size = mean persons per domestic household."
+    },
+    "notes": [
+      "Latest available period differs by item: vital events and causes of death are annual 2025; labour is Sep-Nov 2026 (provisional); households are 2026 Q3.",
+      "Percentages are rounded to one decimal place and may not sum to exactly 100."
+    ]
+  },
+  "marriages": {
+    "year": 2025,
+    "value": 42242,
+    "crude_marriage_rate_per_1000_population": 5.6,
+    "source": "C&SD Table 115-01015 (rate: Table 115-01011)"
+  },
+  "divorces": {
+    "year": 2025,
+    "value": 19399,
+    "crude_divorce_rate_per_1000_population": 2.59,
+    "definition": "Divorce decrees granted",
+    "source": "C&SD Table 115-92001 (rate: Table 115-01011)"
+  },
+  "births_by_mother_age": {
+    "year": 2025,
+    "total": 31053,
+    "count_is_estimated": true,
+    "method": "C&SD does not publish live-birth counts by mother’s age group in its web tables. Estimated counts = 2025 age-specific fertility rates (Table 115-01016, live births per 1,000 women) multiplied by mid-2025 female population excluding foreign domestic helpers in each age group (Table 110-01002A via data/population.json), then scaled proportionally so the groups sum to the published 2025 live-birth total of 31,053 (Table 115-01012A). Mothers aged under 15 or 50+ are not in the fertility table, so all births are allocated across ages 15-49; shares are therefore approximate.",
+    "groups": [
+      {
+        "label_en": "15–19",
+        "label_zh_hk": "15–19歲",
+        "label_zh_cn": "15–19岁",
+        "count": 101,
+        "pct": 0.3,
+        "age_specific_fertility_rate_per_1000_women": 0.8
+      },
+      {
+        "label_en": "20–24",
+        "label_zh_hk": "20–24歲",
+        "label_zh_cn": "20–24岁",
+        "count": 956,
+        "pct": 3.1,
+        "age_specific_fertility_rate_per_1000_women": 7
+      },
+      {
+        "label_en": "25–29",
+        "label_zh_hk": "25–29歲",
+        "label_zh_cn": "25–29岁",
+        "count": 4777,
+        "pct": 15.4,
+        "age_specific_fertility_rate_per_1000_women": 27.8
+      },
+      {
+        "label_en": "30–34",
+        "label_zh_hk": "30–34歲",
+        "label_zh_cn": "30–34岁",
+        "count": 12449,
+        "pct": 40.1,
+        "age_specific_fertility_rate_per_1000_women": 58.7
+      },
+      {
+        "label_en": "35–39",
+        "label_zh_hk": "35–39歲",
+        "label_zh_cn": "35–39岁",
+        "count": 10088,
+        "pct": 32.5,
+        "age_specific_fertility_rate_per_1000_women": 42.5
+      },
+      {
+        "label_en": "40–44",
+        "label_zh_hk": "40–44歲",
+        "label_zh_cn": "40–44岁",
+        "count": 2469,
+        "pct": 8.0,
+        "age_specific_fertility_rate_per_1000_women": 9.4
+      },
+      {
+        "label_en": "45–49",
+        "label_zh_hk": "45–49歲",
+        "label_zh_cn": "45–49岁",
+        "count": 213,
+        "pct": 0.7,
+        "age_specific_fertility_rate_per_1000_women": 0.8
+      }
+    ],
+    "source": "Derived from C&SD Tables 115-01016, 115-01012A and 110-01002A"
+  },
+  "top_causes_of_death": {
+    "year": 2025,
+    "total_deaths": 51750,
+    "other_causes": 7944,
+    "causes": [
+      {
+        "rank": 1,
+        "label_en": "Malignant neoplasms",
+        "label_zh_hk": "惡性腫瘤",
+        "label_zh_cn": "恶性肿瘤",
+        "icd10": "C00-C97",
+        "count": 15368,
+        "pct": 29.7
+      },
+      {
+        "rank": 2,
+        "label_en": "Pneumonia",
+        "label_zh_hk": "肺炎",
+        "label_zh_cn": "肺炎",
+        "icd10": "J12-J18",
+        "count": 11262,
+        "pct": 21.8
+      },
+      {
+        "rank": 3,
+        "label_en": "Diseases of heart",
+        "label_zh_hk": "心臟病",
+        "label_zh_cn": "心脏病",
+        "icd10": "I00-I09, I11, I13, I20-I51",
+        "count": 6593,
+        "pct": 12.7
+      },
+      {
+        "rank": 4,
+        "label_en": "Cerebrovascular diseases",
+        "label_zh_hk": "腦血管病",
+        "label_zh_cn": "脑血管病",
+        "icd10": "I60-I69",
+        "count": 2786,
+        "pct": 5.4
+      },
+      {
+        "rank": 5,
+        "label_en": "External causes of morbidity and mortality",
+        "label_zh_hk": "疾病和死亡的外因",
+        "label_zh_cn": "疾病和死亡的外因",
+        "icd10": "V01-Y89",
+        "count": 2106,
+        "pct": 4.1
+      },
+      {
+        "rank": 6,
+        "label_en": "Nephritis, nephrotic syndrome and nephrosis",
+        "label_zh_hk": "腎炎、腎變病綜合症和腎變病",
+        "label_zh_cn": "肾炎、肾变病综合征和肾变病",
+        "icd10": "N00-N07, N17-N19, N25-N27",
+        "count": 1763,
+        "pct": 3.4
+      },
+      {
+        "rank": 7,
+        "label_en": "Dementia",
+        "label_zh_hk": "認知障礙症",
+        "label_zh_cn": "认知障碍症",
+        "icd10": "F01-F03",
+        "count": 1434,
+        "pct": 2.8
+      },
+      {
+        "rank": 8,
+        "label_en": "Chronic lower respiratory diseases",
+        "label_zh_hk": "慢性下呼吸道病病",
+        "label_zh_cn": "慢性下呼吸道疾病",
+        "icd10": "J40-J47",
+        "count": 1034,
+        "pct": 2.0
+      },
+      {
+        "rank": 9,
+        "label_en": "Septicaemia",
+        "label_zh_hk": "敗血病",
+        "label_zh_cn": "败血病",
+        "icd10": "A40-A41",
+        "count": 1030,
+        "pct": 2.0
+      },
+      {
+        "rank": 10,
+        "label_en": "Diabetes mellitus",
+        "label_zh_hk": "糖尿病",
+        "label_zh_cn": "糖尿病",
+        "icd10": "E10-E14",
+        "count": 430,
+        "pct": 0.8
+      }
+    ],
+    "source": "Department of Health, Centre for Health Protection, Number of registered deaths by leading cause of death 2001-2025 (ICD-10)"
+  },
+  "labour": {
+    "period": "2026-09 to 2026-11",
+    "period_label_en": "Sep–Nov 2026",
+    "period_label_zh_hk": "2026年9至11月",
+    "period_label_zh_cn": "2026年9至11月",
+    "provisional": true,
+    "labour_force": 3799500,
+    "employed": 3653600,
+    "unemployed": 145900,
+    "unemployment_rate_pct": 3.8,
+    "seasonally_adjusted_unemployment_rate_pct": 3.8,
+    "underemployment_rate_pct": 1.9,
+    "labour_force_participation_rate_pct": 56.4,
+    "source": "C&SD Table 210-06101 (General Household Survey, three-month moving period, provisional)"
+  },
+  "households": {
+    "year": 2026,
+    "period": "2026 Q3",
+    "period_label_en": "2026 Q3",
+    "period_label_zh_hk": "2026年第三季",
+    "period_label_zh_cn": "2026年第三季度",
+    "domestic_households": 2804800,
+    "avg_household_size": 2.6,
+    "note": "Household counts are rounded to the nearest hundred by C&SD, so by_household_size may not sum exactly to the total.",
+    "by_household_size": [
+      {
+        "label_en": "1 person",
+        "label_zh_hk": "1人",
+        "label_zh_cn": "1人",
+        "households": 638000,
+        "pct": 22.7
+      },
+      {
+        "label_en": "2 persons",
+        "label_zh_hk": "2人",
+        "label_zh_cn": "2人",
+        "households": 891400,
+        "pct": 31.8
+      },
+      {
+        "label_en": "3 persons",
+        "label_zh_hk": "3人",
+        "label_zh_cn": "3人",
+        "households": 641600,
+        "pct": 22.9
+      },
+      {
+        "label_en": "4 persons",
+        "label_zh_hk": "4人",
+        "label_zh_cn": "4人",
+        "households": 411500,
+        "pct": 14.7
+      },
+      {
+        "label_en": "5 persons",
+        "label_zh_hk": "5人",
+        "label_zh_cn": "5人",
+        "households": 159600,
+        "pct": 5.7
+      },
+      {
+        "label_en": "6 persons and over",
+        "label_zh_hk": "6人及以上",
+        "label_zh_cn": "6人及以上",
+        "households": 62500,
+        "pct": 2.2
+      }
+    ],
+    "source": "C&SD Tables 130-06601 and 130-06602 (General Household Survey)"
+  }
+}

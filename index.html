@@ -10,12 +10,16 @@
 <meta property="og:title" content="HKPopLive｜香港人口即時估算">
 <meta property="og:description" content="Hong Kong population live estimate: births, deaths, net migration, single-age pyramid, 1961–2046 playback and 18 districts, from Hong Kong open data.">
 <meta property="og:url" content="https://hkpoplive.henrylok.me/">
-<meta property="og:image" content="https://hkpoplive.henrylok.me/assets/icon.svg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://hkpoplive.henrylok.me/docs/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hkpoplive.henrylok.me/docs/social-preview.png">
 <meta name="theme-color" content="#0b3b5e">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/style.css?v=20261225c">
+<script>try{var th=localStorage.getItem("hkpop_theme");if(th==="dark"||(!th&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css?v=20261225d">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"HKPopLive","url":"https://hkpoplive.henrylok.me/","description":"Hong Kong resident population live estimate with births, deaths, net migration and single-age pyramid from Hong Kong open data.","inLanguage":["zh-HK","zh-CN","en"]}
 </script>
@@ -30,7 +34,9 @@
       <a href="#cohort" data-i18n="nav_cohort">你嗰代</a>
       <a href="#districts" data-i18n="nav_districts">18 區</a>
       <a href="#method" data-i18n="nav_method">方法同數據來源</a>
+      <a href="https://hkpulselive.henrylok.me/" data-i18n="sister_site">HKPulseLive 城市模擬</a>
     </nav>
+    <button type="button" id="theme-toggle" class="theme-btn" aria-pressed="false"></button>
     <div class="lang-switch" role="group" aria-label="Language">
       <button type="button" data-lang="zh-HK">繁</button>
       <button type="button" data-lang="zh-CN">简</button>
@@ -38,6 +44,10 @@
     </div>
   </div>
 </header>
+
+<div id="mini-counter" class="mini-counter" hidden>
+  <span data-i18n="mini_counter_label"></span> <strong id="mini-pop">–</strong>
+</div>
 
 <main id="top" class="wrap">
   <section class="hero" id="clock">
@@ -81,6 +91,16 @@
       <p id="ticker" class="ticker" aria-live="polite"></p>
       <button type="button" id="ticker-toggle" class="btn btn-ghost" aria-pressed="true"></button>
     </div>
+    <div class="share-row">
+      <button type="button" id="share-card-btn" class="btn" data-i18n="share_card"></button>
+      <button type="button" id="share-btn" class="btn btn-ghost" data-i18n="share_now"></button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="milestones-h">
+    <h2 id="milestones-h" data-i18n="milestones_title"></h2>
+    <div class="cards cards-3" id="milestone-cards"></div>
+    <ul class="human-list" id="human-list"></ul>
   </section>
 
   <section class="panel" aria-labelledby="waterfall-h">
@@ -162,6 +182,7 @@
       <button type="submit" class="btn">OK</button>
     </form>
     <div class="cards cards-3" id="cohort-result" aria-live="polite"></div>
+    <button type="button" id="cohort-copy" class="btn btn-ghost" data-i18n="copy_link"></button>
   </section>
 
   <section class="panel" aria-labelledby="indicators-h">
@@ -169,9 +190,45 @@
     <div class="cards" id="indicator-cards"></div>
   </section>
 
+  <section class="panel" id="whatif" aria-labelledby="whatif-h">
+    <h2 id="whatif-h" data-i18n="whatif_title"></h2>
+    <p class="note" data-i18n="whatif_note"></p>
+    <div class="controls whatif-controls">
+      <label><span data-i18n="fertility_slider"></span>
+        <input type="range" id="fertility-slider" min="0.5" max="2" step="0.05" value="1">
+        <output id="fertility-out">×1.00</output></label>
+      <label><span data-i18n="migration_slider"></span>
+        <input type="range" id="migration-slider" min="-20000" max="150000" step="5000" value="80000">
+        <output id="migration-out"></output></label>
+      <button type="button" id="whatif-reset" class="btn btn-ghost" data-i18n="whatif_baseline"></button>
+    </div>
+    <div class="cards cards-3" id="whatif-result" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="extra" aria-labelledby="extra-h" hidden>
+    <h2 id="extra-h" data-i18n="extra_title"></h2>
+    <p class="note" data-i18n="extra_note"></p>
+    <div class="cards" id="extra-cards"></div>
+    <div class="extra-cols">
+      <div><h3 data-i18n="mother_age_title"></h3>
+        <p class="note" data-i18n="mother_age_note"></p>
+        <div id="mother-age"></div></div>
+      <div><h3 data-i18n="causes_title"></h3>
+        <div id="causes"></div></div>
+    </div>
+  </section>
+
   <section class="panel" id="districts" aria-labelledby="districts-h">
     <h2 id="districts-h" data-i18n="districts_title"></h2>
     <p class="note" data-i18n="districts_note"></p>
+    <p class="note" data-i18n="district_map_note"></p>
+    <div class="seg" id="district-metric" role="group" aria-label="District map metric">
+      <button type="button" class="seg-btn is-active" data-metric="population_2025" data-i18n="metric_population"></button>
+      <button type="button" class="seg-btn" data-metric="elderly_share_pct" data-i18n="metric_elderly"></button>
+      <button type="button" class="seg-btn" data-metric="density_per_km2" data-i18n="metric_density"></button>
+      <button type="button" class="seg-btn" data-metric="median_age_2025" data-i18n="metric_median"></button>
+    </div>
+    <div id="district-map" class="district-map" role="img" aria-label="Choropleth map of the 18 districts"></div>
     <div class="district-grid" id="district-grid"></div>
     <div id="district-detail" class="district-detail" aria-live="polite"></div>
   </section>
@@ -189,13 +246,16 @@
         <li><strong>年份播放</strong>：1961–2026 係表 110-01002 逐歲歷史數據（唔包外傭由 1982 年起，表 110-01002A）。2027–2046 係世代組成模型：逐年老化、死亡率每年改善 0.5%、出生逐步回升（跟統計處生育回升假設方向），淨遷移校準到 2046 年總數等於統計處推算 8,190,400（唔包外傭錨點約 7,610,000，由 65 歲以上佔 36% 反推）。模型得出 2046 年 65 歲以上佔比約 34–35%，同統計處 36%（唔包外傭）有差距，呢個係模型限制，唔好當官方推算。</li>
         <li><strong>百歲老人</strong>：由 85 歲以上人口按死亡率尾部分佈估算，誤差可以好大，只作參考。</li>
         <li><strong>過關人次</strong>：入境處每日出入境統計（DATA.GOV.HK），每日自動更新。人次唔等於人數，唔會用嚟調整居港人口。</li>
-        <li><strong>18 區</strong>：2025 年陸上非住院人口，表 110-06811（人口同年齡組別）、110-06831（年齡中位數）、110-02001（面積同密度）。</li>
+        <li><strong>18 區</strong>：2025 年陸上非住院人口，表 110-06811（人口同年齡組別）、110-06831（年齡中位數）、110-02001（面積同密度）。地圖界線嚟自民政事務總署經 DATA.GOV.HK 發布嘅 18 區界線（簡化版，包括水域，唔係測量界線）。</li>
+        <li><strong>生活面貌統計</strong>：結婚、離婚、勞動人口、住戶、死因等嚟自統計處同衞生署最新公布，每張卡有年份同來源；媽媽年齡分佈按年齡別生育率推算，屬近似。</li>
+        <li><strong>2046 情境</strong>：同年份播放同一世代組成模型，生育同遷移由用家自訂，係情境推演唔係預測。</li>
       </ul>
       <h3>數據來源</h3>
       <ul>
         <li>政府統計處網上統計表 API：110-01002、110-01002A、110-02001、110-06811、110-06831（censtatd.gov.hk）</li>
         <li>入境事務處每日出入境人次統計（DATA.GOV.HK / immd.gov.hk）</li>
         <li>統計處《香港人口推算 2022–2046》2046 年頭條數字；2025 年出生時平均預期壽命（男 83.3、女 88.7）</li>
+        <li>民政事務總署 18 區界線（DATA.GOV.HK）；統計處結婚／離婚／勞動／住戶統計表；衞生署十大死因</li>
       </ul>
     </div>
     <div class="method-lang" data-method="zh-CN" hidden>
@@ -228,6 +288,8 @@
       <a class="btn btn-ghost" href="data/population.json">data/population.json</a>
       <a class="btn btn-ghost" href="data/border.json">data/border.json</a>
       <a class="btn btn-ghost" href="data/districts.json">data/districts.json</a>
+      <a class="btn btn-ghost" href="data/extra.json">data/extra.json</a>
+      <a class="btn btn-ghost" href="data/districts-geo.json">data/districts-geo.json</a>
     </p>
     <h3 data-i18n="embed_title"></h3>
     <pre class="embed-code"><code>&lt;iframe src="https://hkpoplive.henrylok.me/embed.html" width="340" height="150" style="border:0" title="HKPopLive"&gt;&lt;/iframe&gt;</code></pre>
@@ -236,11 +298,11 @@
 
 <footer class="wrap">
   <p data-i18n="footer_note"></p>
-  <p><a href="https://github.com/HenryLok0/HKPopLive">GitHub: HenryLok0/HKPopLive</a></p>
+  <p><a href="https://github.com/HenryLok0/HKPopLive">GitHub: HenryLok0/HKPopLive</a> · <a href="https://hkpulselive.henrylok.me/" data-i18n="sister_site">HKPulseLive</a></p>
 </footer>
 
-<script src="assets/engine.js?v=20261225c"></script>
-<script src="assets/i18n.js?v=20261225c"></script>
-<script src="assets/app.js?v=20261225c"></script>
+<script src="assets/engine.js?v=20261225d"></script>
+<script src="assets/i18n.js?v=20261225d"></script>
+<script src="assets/app.js?v=20261225d"></script>
 </body>
 </html>

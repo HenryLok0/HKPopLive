@@ -147,6 +147,25 @@
     return Date.UTC(p.year, p.month, p.date) - 8 * 3600 * 1000;
   }
 
+  // Next 10,000-person milestone at the long-run expected net rate.
+  function milestone(ms) {
+    var exp = expectedPopulation(ms);
+    var target = Math.ceil((exp + 1) / 10000) * 10000;
+    var netPerDay = (RATES.births - RATES.deaths + RATES.migration) / 365.25;
+    var days = netPerDay > 0 ? (target - exp) / netPerDay : Infinity;
+    return { target: target, expected_now: exp, net_per_day: netPerDay,
+             days: days, eta_ms: ms + days * 86400000 };
+  }
+  // Model births since 1 Jan (HKT) of the current year. For 2026 the
+  // pre-baseline half year uses the expected rate; after that, seeded counts.
+  function birthsYearToDate(ms) {
+    var p = hktParts(ms);
+    var jan1 = Date.UTC(p.year, 0, 1) - 8 * 3600 * 1000;
+    if (jan1 >= BASELINE_MS) return cumulative("births", ms) - cumulative("births", jan1);
+    var preBaselineExpected = RATES.births * (BASELINE_MS - jan1) / (365.25 * 86400000);
+    return Math.round(preBaselineExpected) + cumulative("births", ms);
+  }
+
   function snapshot(ms) {
     var births = cumulative("births", ms);
     var deaths = cumulative("deaths", ms);
@@ -286,42 +305,49 @@
      the 2046 total matches the anchor; births rise gradually reflecting
      C&SD's assumed fertility rebound. This is a model, not an official
      single-age projection. */
-  function project(base, anchorTotal2046) {
-    function run(migrationPerYear) {
-      var pyr = { male: base.male.slice(), female: base.female.slice() };
-      var years = {};
-      for (var year = 2027; year <= 2046; year++) {
-        var t = (year - 2026) / 20;
-        var births = RATES.births * (1 + 0.28 * t); // fertility rebound assumption
-        var next = { male: new Array(86).fill(0), female: new Array(86).fill(0) };
-        ["male", "female"].forEach(function (sex) {
-          for (var age = 0; age <= 85; age++) {
-            var q = mortalityQ(age, sex) * Math.pow(0.995, year - 2026);
-            var survivors = pyr[sex][age] * (1 - q);
-            next[sex][Math.min(age + 1, 85)] += survivors;
-          }
-        });
-        next.male[0] += births * BIRTH_MALE_SHARE;
-        next.female[0] += births * (1 - BIRTH_MALE_SHARE);
-        var prof = migrationProfile();
-        for (var i = 0; i < 86; i++) {
-          next.male[i] += migrationPerYear * MIGRATION_MALE_SHARE * prof[i];
-          next.female[i] += migrationPerYear * (1 - MIGRATION_MALE_SHARE) * prof[i];
+  function runProjection(base, migrationPerYear, fertilityMultiplier) {
+    var pyr = { male: base.male.slice(), female: base.female.slice() };
+    var years = {};
+    for (var year = 2027; year <= 2046; year++) {
+      var t = (year - 2026) / 20;
+      var births = RATES.births * (1 + 0.28 * t) * fertilityMultiplier;
+      var next = { male: new Array(86).fill(0), female: new Array(86).fill(0) };
+      ["male", "female"].forEach(function (sex) {
+        for (var age = 0; age <= 85; age++) {
+          var q = mortalityQ(age, sex) * Math.pow(0.995, year - 2026);
+          var survivors = pyr[sex][age] * (1 - q);
+          next[sex][Math.min(age + 1, 85)] += survivors;
         }
-        pyr = next;
-        years[year] = { male: pyr.male.slice(), female: pyr.female.slice() };
+      });
+      next.male[0] += births * BIRTH_MALE_SHARE;
+      next.female[0] += births * (1 - BIRTH_MALE_SHARE);
+      var prof = migrationProfile();
+      for (var i = 0; i < 86; i++) {
+        next.male[i] += migrationPerYear * MIGRATION_MALE_SHARE * prof[i];
+        next.female[i] += migrationPerYear * (1 - MIGRATION_MALE_SHARE) * prof[i];
       }
-      var total = pyr.male.concat(pyr.female).reduce(function (x, y) { return x + y; }, 0);
-      return { years: years, total2046: total };
+      pyr = next;
+      years[year] = { male: pyr.male.slice(), female: pyr.female.slice() };
     }
+    var total = pyr.male.concat(pyr.female).reduce(function (x, y) { return x + y; }, 0);
+    return { years: years, total2046: total, pyramid2046: pyr };
+  }
+  function project(base, anchorTotal2046) {
     var lo = -20000, hi = 200000, mid, res;
     for (var iter = 0; iter < 40; iter++) {
       mid = (lo + hi) / 2;
-      res = run(mid);
+      res = runProjection(base, mid, 1);
       if (res.total2046 < anchorTotal2046) lo = mid; else hi = mid;
     }
     res.calibrated_migration_per_year = Math.round(mid);
     return res;
+  }
+  // What-if scenario (not a forecast): user-chosen fertility and migration.
+  function projectScenario(base, fertilityMultiplier, migrationPerYear) {
+    var res = runProjection(base, migrationPerYear, fertilityMultiplier);
+    var ind = indicators(res.pyramid2046);
+    return { total2046: res.total2046, elderly_share_pct: ind.elderly_share_pct,
+             median_age: ind.median_age, aged_65_plus: ind.aged_65_plus };
   }
 
   var api = {
@@ -332,7 +358,9 @@
     currentRates: currentRates,
     hktMidnightMs: hktMidnightMs, mortalityQ: mortalityQ,
     deathWeights: deathWeights, migrationProfile: migrationProfile,
-    livePyramid: livePyramid, indicators: indicators, project: project
+    livePyramid: livePyramid, indicators: indicators, project: project,
+    milestone: milestone, birthsYearToDate: birthsYearToDate,
+    projectScenario: projectScenario
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.HKPopEngine = api;

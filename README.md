@@ -2,7 +2,7 @@
 
 **Hong Kong's resident population, estimated live — births, deaths and net migration at a glance.**
 
-Live site (planned custom domain): <https://hkpoplive.henrylok.me/>
+Live site: <https://hkpoplive.henrylok.me/>
 GitHub Pages mirror: <https://henrylok0.github.io/HKPopLive/>
 
 HKPopLive is a static, dependency-free website (vanilla HTML/CSS/JS, no build
@@ -46,6 +46,21 @@ Department actual**.
 - **Trilingual UI** — Traditional Chinese (Hong Kong, default), Simplified
   Chinese and English, with browser-language detection and a remembered
   manual override. Tasteful event ticker with an off switch.
+- **Shareability** — downloadable/shareable PNG share card with today's
+  numbers (Web Share API where available), next-10,000 milestone ETA,
+  human-scale stats, and cohort share links (`?cohort=YYYY`).
+- **Official-statistics backdrop** — marriages/divorces, births by mother's
+  age (estimated from age-specific fertility rates, method documented in
+  `data/extra.json`), top 10 causes of death, labour force/unemployment and
+  households, each with year and source.
+- **2046 what-if sliders** — fertility multiplier and net migration per year
+  drive the same cohort model; a scenario tool, not a forecast.
+- **District choropleth** — real Home Affairs Department 18-district
+  boundaries (simplified, lazy-loaded) coloured by population, elderly
+  share, density or median age; click a district for details.
+- **Dark mode** (follows system first visit, remembered) and a mobile
+  sticky mini-counter. Sister site:
+  [HKPulseLive](https://hkpulselive.henrylok.me/) miniature Hong Kong.
 - **Open data out** — static JSON API (`api.json`, `data/*.json`), CSV
   download of the baseline pyramid, and an embeddable counter widget
   (`embed.html`).
@@ -64,6 +79,12 @@ Department actual**.
 | Birth and death sex splits, life expectancy | C&SD vital statistics | 2025 |
 | District population, median age, area, density | C&SD Tables 110-06811, 110-06831, 110-02001 | 2025 |
 | Daily border passenger traffic | Immigration Department via DATA.GOV.HK | Updated daily by GitHub Actions |
+| Marriages / divorces | C&SD Tables 115-01015, 115-92001 | 2025 |
+| Births by mother's age | C&SD Table 115-01016 ASFR × Table 110-01002A, scaled to Table 115-01012A total | 2025, estimated |
+| Top causes of death | Department of Health / CHP leading causes (ICD-10) | 2025 |
+| Labour force / unemployment | C&SD Table 210-06101 | Sep–Nov 2026 provisional |
+| Domestic households / size | C&SD Tables 130-06601, 130-06602 | 2026 Q3 |
+| District boundaries | Home Affairs Department via DATA.GOV.HK, simplified | Dataset updated 2026-09-12 |
 | 2046 projection anchor | C&SD *Hong Kong Population Projections 2022–2046* | Total 8,190,400; 65+ share 36% excl. FDHs |
 
 C&SD publishes thousands to one decimal; the build converts to persons. The
@@ -149,6 +170,23 @@ domain → `hkpoplive.henrylok.me`, and add a DNS `CNAME` record
 
 Daily data commits from the update workflow trigger a fresh production
 deployment automatically on both platforms.
+
+### Repository metadata, social preview and search (owner manual steps)
+
+The publishing automation cannot set these; the repository owner can in
+about two minutes:
+
+1. Repo home → gear icon beside **About**: description
+   "Hong Kong population live estimate — births, deaths, net migration,
+   single-age pyramid, 18 districts (open data)"; website
+   `https://hkpoplive.henrylok.me/`; topics: `hong-kong`, `population`,
+   `open-data`, `demographics`, `data-visualisation`, `cloudflare-pages`.
+2. **Settings → General → Social preview → Upload** `docs/social-preview.png`
+   (1200×630, already in this repo and referenced by the site's OG tags).
+3. Google Search Console: add property `hkpoplive.henrylok.me` (domain
+   property, verify by the DNS TXT record it gives you), then
+   **Sitemaps → submit** `sitemap.xml`. Bing Webmaster Tools: import from
+   Search Console or add the site and submit the same sitemap.
 
 ## Embed widget
 

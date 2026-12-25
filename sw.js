@@ -1,8 +1,8 @@
 /* HKPopLive service worker: network-first, cache fallback. No tracking. */
-const CACHE = "hkpoplive-v3";
+const CACHE = "hkpoplive-v4";
 const CORE = ["./", "index.html", "assets/style.css", "assets/engine.js",
   "assets/i18n.js", "assets/app.js", "assets/icon.svg",
-  "data/population.json", "data/border.json", "data/districts.json"];
+  "data/population.json", "data/border.json", "data/districts.json", "data/extra.json"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

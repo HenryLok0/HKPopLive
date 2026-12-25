@@ -208,4 +208,62 @@ check("current rates and expected waits are sane", () => {
   }
 });
 
+
+/* --- improvement batches: milestones, scenario, extra data, geo --- */
+check("milestone is next 10k with sane ETA", () => {
+  const m = E.milestone(Date.UTC(2026, 11, 25, 9, 0, 0));
+  assert.strictEqual(m.target % 10000, 0);
+  assert.ok(m.target > m.expected_now && m.target - m.expected_now <= 10000);
+  assert.ok(m.days > 0 && m.days < 400, "days " + m.days);
+  assert.ok(Math.abs(m.net_per_day - 53.1) < 1);
+});
+check("births year-to-date is model-sane", () => {
+  const n = E.birthsYearToDate(Date.UTC(2026, 11, 25, 9, 0, 0));
+  assert.ok(n > 20000 && n < 40000, "births YTD " + n);
+  const later = E.birthsYearToDate(Date.UTC(2027, 5, 30, 16, 0, 0));
+  assert.ok(later > 5000 && later < 25000, "2027 H1 births " + later);
+});
+check("what-if scenario responds to fertility and migration", () => {
+  const pop = JSON.parse(fs.readFileSync(path.join(root, "data/population.json"), "utf8"));
+  const base = E.projectScenario(pop.including_fdh, 1, 80000);
+  const lowFert = E.projectScenario(pop.including_fdh, 0.5, 80000);
+  const noMig = E.projectScenario(pop.including_fdh, 1, 0);
+  assert.ok(lowFert.total2046 < base.total2046);
+  assert.ok(lowFert.elderly_share_pct > base.elderly_share_pct);
+  assert.ok(noMig.total2046 < base.total2046 - 1000000);
+  assert.ok(base.total2046 > 7500000 && base.total2046 < 9000000);
+});
+check("extra.json reconciles and carries sources", () => {
+  const e = JSON.parse(fs.readFileSync(path.join(root, "data/extra.json"), "utf8"));
+  assert.ok(e.marriages.value > 0 && e.marriages.source);
+  assert.ok(e.divorces.value > 0 && e.divorces.source);
+  const maSum = e.births_by_mother_age.groups.reduce((a, g) => a + g.count, 0);
+  assert.ok(Math.abs(maSum - e.births_by_mother_age.total) <= 10, "mother-age sum " + maSum);
+  const causeSum = e.top_causes_of_death.causes.reduce((a, g) => a + g.count, 0) +
+    e.top_causes_of_death.other_causes;
+  assert.strictEqual(causeSum, e.top_causes_of_death.total_deaths);
+  assert.ok(e.labour.unemployment_rate_pct > 0 && e.labour.source);
+  assert.ok(e.households.domestic_households > 0 && e.households.avg_household_size > 0);
+});
+check("district boundaries match district codes", () => {
+  const geo = JSON.parse(fs.readFileSync(path.join(root, "data/districts-geo.json"), "utf8"));
+  const dist = JSON.parse(fs.readFileSync(path.join(root, "data/districts.json"), "utf8"));
+  assert.strictEqual(geo.features.length, 18);
+  const codes = geo.features.map(f => f.properties.code).sort();
+  assert.deepStrictEqual(codes, dist.districts.map(d => d.code).sort());
+  for (const f of geo.features) {
+    assert.ok(f.geometry.coordinates.length >= 1);
+    for (const ring of f.geometry.coordinates) {
+      assert.ok(ring.length >= 4);
+      assert.deepStrictEqual(ring[0], ring[ring.length - 1], "ring closed");
+    }
+  }
+  assert.ok(fs.statSync(path.join(root, "data/districts-geo.json")).size < 500000);
+});
+check("social preview PNG is 1200x630", () => {
+  const buf = fs.readFileSync(path.join(root, "docs/social-preview.png"));
+  assert.strictEqual(buf.readUInt32BE(16), 1200);
+  assert.strictEqual(buf.readUInt32BE(20), 630);
+});
+
 console.log("\n" + passed + " checks passed" + (process.exitCode ? " (with failures)" : ""));
