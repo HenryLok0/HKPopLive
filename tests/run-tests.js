@@ -176,4 +176,36 @@ check("CSV download reconciles", () => {
   assert.strictEqual(f, 4107100);
 });
 
+
+/* --- live-feel expected value --- */
+check("expected population ticks continuously and monotonically (net)", () => {
+  const t0 = Date.UTC(2026, 11, 25, 8, 53, 0);
+  const a = E.expectedPopulation(t0), b = E.expectedPopulation(t0 + 1000),
+        c = E.expectedPopulation(t0 + 3600000);
+  assert.ok(b > a && c > b, "expected value should rise second by second");
+  assert.ok(c - a > 0 && c - a < 10, "hourly drift sane, got " + (c - a));
+  const week = E.expectedPopulation(t0 + 7 * 86400000) - a;
+  assert.ok(Math.abs(week / 7 - 53) < 20, "weekly drift ~ net 53/day, got " + week / 7);
+  assert.ok(Math.abs(a - E.snapshot(t0).population) < 1000,
+    "expected value stays near seeded integer count");
+});
+check("expected() matches expectedCumulative difference", () => {
+  const t0 = Date.UTC(2026, 11, 25, 0, 0, 0), t1 = t0 + 86400000;
+  for (const stream of ["births", "deaths", "migration"]) {
+    const d = E.expectedCumulative(stream, t1) - E.expectedCumulative(stream, t0);
+    assert.ok(Math.abs(E.expected(stream, t0, t1) - d) < 1e-9);
+    assert.ok(d > 0);
+  }
+});
+check("current rates and expected waits are sane", () => {
+  const r = E.currentRates(Date.UTC(2026, 11, 25, 8, 53, 0)); // 16:53 HKT
+  assert.ok(r.births.per_day > 50 && r.births.per_day < 130);
+  assert.ok(r.deaths.per_day > 90 && r.deaths.per_day < 200);
+  assert.ok(r.migration.per_day > 40 && r.migration.per_day < 200);
+  for (const k of ["births", "deaths", "migration"]) {
+    assert.ok(r[k].expected_wait_minutes > 3 && r[k].expected_wait_minutes < 60);
+    assert.ok(Math.abs(r[k].expected_wait_minutes - 1440 / r[k].per_day) < 0.01);
+  }
+});
+
 console.log("\n" + passed + " checks passed" + (process.exitCode ? " (with failures)" : ""));

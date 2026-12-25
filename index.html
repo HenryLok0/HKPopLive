@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0b3b5e">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261225b">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"HKPopLive","url":"https://hkpoplive.henrylok.me/","description":"Hong Kong resident population live estimate with births, deaths, net migration and single-age pyramid from Hong Kong open data.","inLanguage":["zh-HK","zh-CN","en"]}
 </script>
@@ -45,6 +45,11 @@
     <p class="clock-label"><span data-i18n="clock_label">估算居港人口（模型推算）</span>
       <span class="badge badge-model" data-i18n="model_estimate">模型估算</span></p>
     <div class="clock" id="pop-clock" aria-live="off">7,518,300</div>
+    <p class="expected-line"><span data-i18n="expected_population"></span>：
+      <span class="expected-num" id="expected-pop">–</span></p>
+    <p class="live-line" id="since-opened"></p>
+    <p class="live-line" id="next-event"></p>
+    <p class="clock-note" data-i18n="clock_slow_note"></p>
     <p class="clock-note" data-i18n="clock_note"></p>
     <p class="baseline-line"><span class="badge badge-official" data-i18n="official_baseline">官方基準</span>
       <span id="baseline-line">2026 年年中臨時人口 7,518,300（男 3,411,200／女 4,107,100）</span></p>
@@ -234,8 +239,8 @@
   <p><a href="https://github.com/HenryLok0/HKPopLive">GitHub: HenryLok0/HKPopLive</a></p>
 </footer>
 
-<script src="assets/engine.js"></script>
-<script src="assets/i18n.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/engine.js?v=20261225b"></script>
+<script src="assets/i18n.js?v=20261225b"></script>
+<script src="assets/app.js?v=20261225b"></script>
 </body>
 </html>

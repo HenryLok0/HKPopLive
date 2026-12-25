@@ -8,7 +8,7 @@
     data: null, border: null, districts: null,
     projections: {}, playing: false, playTimer: null,
     displayPyr: null, targetPyr: null, tweenStart: 0, tweenFrom: null,
-    prevCounts: null, tickerOn: true
+    prevCounts: null, tickerOn: true, pageLoadMs: Date.now(), prevDisplay: null
   };
   var $ = function (id) { return document.getElementById(id); };
   function t(k) { return (STR[state.lang] && STR[state.lang][k]) || STR["zh-HK"][k] || k; }
@@ -75,9 +75,52 @@
   }
 
   /* ---------- clock & cards ---------- */
+  function fmtDecimal(n, dp) {
+    var parts = n.toFixed(dp).split(".");
+    return Number(parts[0]).toLocaleString("en-US") + "." + parts[1];
+  }
+  function flash(el, up) {
+    if (!el || (window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    el.classList.remove("flash-up", "flash-down");
+    void el.offsetWidth; // restart animation
+    el.classList.add(up ? "flash-up" : "flash-down");
+  }
   function renderClock() {
-    var snap = E.snapshot(Date.now());
+    var now = Date.now();
+    var snap = E.snapshot(now);
     $("pop-clock").textContent = fmt(snap.population);
+    // live-feel layer: fractional expected value ticking every render
+    var expPop = E.expectedPopulation(now);
+    $("expected-pop").textContent = fmtDecimal(expPop, 4);
+    var delta = expPop - E.expectedPopulation(state.pageLoadMs);
+    var elapsedSec = Math.max(0, Math.floor((now - state.pageLoadMs) / 1000));
+    var mm = Math.floor(elapsedSec / 60), ss = elapsedSec % 60;
+    $("since-opened").textContent = t("since_opened") + "：" +
+      (delta >= 0 ? "+" : "−") + Math.abs(delta).toFixed(4) +
+      " (" + mm + ":" + (ss < 10 ? "0" : "") + ss + ")";
+    var rates = E.currentRates(now);
+    function wait(stream) {
+      return "~" + rates[stream].expected_wait_minutes.toFixed(0) + " " + t("minutes_unit");
+    }
+    $("next-event").textContent = t("next_expected_event") + "：" +
+      t("births") + " " + wait("births") + " · " +
+      t("deaths") + " " + wait("deaths") + " · " +
+      t("net_migration") + " " + wait("migration");
+    // flash when the integer count or a today counter actually changes
+    var disp = { population: snap.population,
+                 births: snap.today.births.count, deaths: snap.today.deaths.count,
+                 migration: snap.today.migration.count };
+    if (state.prevDisplay) {
+      if (disp.population !== state.prevDisplay.population)
+        flash($("pop-clock"), disp.population > state.prevDisplay.population);
+      [["births", "today-births"], ["deaths", "today-deaths"],
+       ["migration", "today-migration"]].forEach(function (pair) {
+        if (disp[pair[0]] !== state.prevDisplay[pair[0]])
+          flash($(pair[1]), pair[0] !== "deaths");
+      });
+    }
+    state.prevDisplay = disp;
     var map = [["births", "today-births"], ["deaths", "today-deaths"], ["migration", "today-migration"]];
     map.forEach(function (pair) {
       var d = snap.today[pair[0]];
@@ -439,8 +482,8 @@
         state.projections.incl = E.project(state.data.including_fdh, 8190400);
         state.projections.excl = E.project(state.data.excluding_fdh, 7610000);
         renderAll();
+        setInterval(renderClock, 250);
         setInterval(function () {
-          renderClock();
           if (state.mode === "live") refreshPyramid(false);
         }, 1000);
       })

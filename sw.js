@@ -1,5 +1,5 @@
 /* HKPopLive service worker: network-first, cache fallback. No tracking. */
-const CACHE = "hkpoplive-v1";
+const CACHE = "hkpoplive-v2";
 const CORE = ["./", "index.html", "assets/style.css", "assets/engine.js",
   "assets/i18n.js", "assets/app.js", "assets/icon.svg",
   "data/population.json", "data/border.json", "data/districts.json"];

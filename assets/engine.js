@@ -104,14 +104,43 @@
     var frac = elapsedSlots - full;
     return prefix[full] + Math.floor(slotCount(stream, full) * frac + 1e-9);
   }
+  // Expected cumulative events (integral of intensity) from baseline to ms,
+  // with a prefix cache of slot intensities so per-second calls stay cheap.
+  var lambdaPrefix = { births: [0], deaths: [0], migration: [0] };
+  function expectedCumulative(stream, ms) {
+    if (ms <= BASELINE_MS) return 0;
+    var elapsedSlots = (ms - BASELINE_MS) / SLOT_MS;
+    var full = Math.floor(elapsedSlots);
+    var prefix = lambdaPrefix[stream];
+    while (prefix.length <= full) {
+      var i = prefix.length - 1;
+      prefix.push(prefix[i] + slotLambda(stream, BASELINE_MS + i * SLOT_MS));
+    }
+    var frac = elapsedSlots - full;
+    return prefix[full] + slotLambda(stream, BASELINE_MS + full * SLOT_MS) * frac;
+  }
   function expected(stream, fromMs, toMs) {
     // expected count (integral of intensity) between two instants
-    var total = 0, step = SLOT_MS;
-    for (var t = Math.max(fromMs, BASELINE_MS); t < toMs; t += step) {
-      var end = Math.min(t + step, toMs);
-      total += slotLambda(stream, t) * ((end - t) / step);
-    }
-    return total;
+    if (toMs <= fromMs) return 0;
+    return expectedCumulative(stream, toMs) - expectedCumulative(stream, fromMs);
+  }
+  // Expected-value population (fractional): baseline plus expected flows.
+  // Ticks continuously; the headline integer remains the seeded Poisson count.
+  function expectedPopulation(ms) {
+    return 7518300 + expectedCumulative("births", ms)
+                   - expectedCumulative("deaths", ms)
+                   + expectedCumulative("migration", ms);
+  }
+  // Instantaneous rates at ms and mean waiting time to the next event.
+  function currentRates(ms) {
+    var out = {};
+    ["births", "deaths", "migration"].forEach(function (stream) {
+      var perHour = slotLambda(stream, ms) * 12; // 12 five-minute slots/hour
+      out[stream] = { per_hour: perHour, per_day: perHour * 24,
+                      expected_wait_minutes: perHour > 0 ? 60 / perHour : Infinity };
+    });
+    out.net_per_day = out.births.per_day - out.deaths.per_day + out.migration.per_day;
+    return out;
   }
   function hktMidnightMs(ms) {
     var p = hktParts(ms);
@@ -299,6 +328,8 @@
     BASELINE_MS: BASELINE_MS, RATES: RATES,
     BIRTH_MALE_SHARE: BIRTH_MALE_SHARE, DEATH_MALE_SHARE: DEATH_MALE_SHARE,
     cumulative: cumulative, expected: expected, snapshot: snapshot,
+    expectedCumulative: expectedCumulative, expectedPopulation: expectedPopulation,
+    currentRates: currentRates,
     hktMidnightMs: hktMidnightMs, mortalityQ: mortalityQ,
     deathWeights: deathWeights, migrationProfile: migrationProfile,
     livePyramid: livePyramid, indicators: indicators, project: project
